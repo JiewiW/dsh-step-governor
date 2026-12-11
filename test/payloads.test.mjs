@@ -64,6 +64,7 @@ test("G1-A reject 载荷：冻结码 + autoResume 默认 {max:3,switchAction:tru
 	assert.equal(d?.kind, "enter");
 	const notice = (d?.messages ?? []).find((m) => JSON.stringify(m).includes("收尾边界"));
 	assert.ok(notice, "软停必须向模型投递可见的收尾指令");
+	assert.equal(notice.source?.form, "all", "软停指令须声明 form=all（billion-context 规范）");
 	// 同一 turn 再命中（模型无视指令仍在调工具）才硬拦，并保留冻结码。
 	const d2 = await ctx.emit("agent/pre-step", { turn: 1, step: 4, agent: { session: s } });
 	assert.equal(d2?.kind, "reject");

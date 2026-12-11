@@ -39,7 +39,7 @@ DeepSeek Harness（DSH）插件。处理长任务里「想了很多步却不推�
 ## 安装与配置
 
 ```sh
-dsh plugin --profile <你的profile> add github:JiewiW/dsh-step-governor#v0.3.0
+dsh plugin --profile <你的profile> add github:JiewiW/dsh-step-governor#v0.3.2
 ```
 
 host + client 双半边插件。加载后在 DSH 设置页出现「步数治理」卡片，配置可直接修改并持久化；也可用 `GET/POST /plugins/step-governor/settings` 读写（GET 返回完整 schema）。环境变量可作启动初始值且优先级最高，键名与默认值见 `lib/index.js`。

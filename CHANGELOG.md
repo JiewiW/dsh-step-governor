@@ -2,6 +2,16 @@
 
 本文件记录 dsh-step-governor 的所有重要变更。
 
+## [0.3.2] - 2026-12-12
+
+### 修复
+
+- **软停注入帧对齐 billion-context `source.form` 规范**：`SOFT_STOP_SOURCE` 原先
+  未声明 `form`，会被压缩引擎按 `protected` 处理，每 turn 的收尾指令都成为不可压
+  屏障并切碎可压段。现显式声明 `form: "all"`：软停指令是一次性催办，模型若无视
+  会在后续步继续受 G1/G2 约束，压掉旧指令零信息损失。
+- `test/payloads.test.mjs` 的 G1-A 软停用例新增 `source.form === "all"` 断言。
+
 ## [0.3.1] - 2026-11-26
 
 ### 修复
