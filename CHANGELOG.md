@@ -2,6 +2,28 @@
 
 本文件记录 dsh-step-governor 的所有重要变更。
 
+## [0.3.3] - 2026-12-17
+
+### 修复
+
+- **「止损链路未运行」误报（短回合 / 模型请求失败场景）**：0.3.1 打通了心跳的
+  `session/event` 通道，但启动检测仍然「宽限期一到 + 有任何 step 事件」就判定
+  watcher 不存在。而 derive-watcher 的心跳承诺是**每 5 个事件或每 60s** 一次
+  （`HEARTBEAT_EVENT_BURST=5` / `HEARTBEAT_IDLE_MS=60s`），所以一个只有
+  `turn/start` + 一条 `assistant/message` 的短回合（典型：模型请求被反代拒绝、
+  重试 5 次后 0 token）本来就不到 beat 条件，却会被判死。
+  - 启动检测新增 `WATCHDOG_STARTUP_MIN_EVENTS = 5` 门槛：事件量不足 watcher 的
+    心跳阈值时不下结论；同时把「会话已推进 N 个事件」写进告警载荷与文案，
+    便于事后分辨是真没心跳还是压根没活动。
+  - 静默检测（曾有心跳后中断）逻辑不变，真正的 watcher 崩溃仍会告警。
+
+### 验证
+
+- 本机 DSH 0.3.0-rc.3 + `DSH_GOVERNOR_WATCHDOG_GRACE_MS=0` 对照实验：
+  - 基线 0.3.2 代码：同一失败回合后 `/plugins/step-governor/watchdog` 返回
+    `{"kind":"watchdog-watcher-absent","message":"插件加载 30s 仍无任何心跳…"}`，日志 1 条告警；
+  - 本版本：同一回合 `alert:null`，日志 0 条告警。
+
 ## [0.3.2] - 2026-12-12
 
 ### 修复
